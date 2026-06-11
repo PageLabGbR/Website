@@ -1,25 +1,20 @@
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'motion/react';
-import { useForm } from 'react-hook-form';
 import { toast, Toaster } from 'sonner';
 import { Send, MapPin, Phone, Mail } from 'lucide-react';
-
-interface ContactForm {
-  name: string;
-  email: string;
-  message: string;
-}
+import { useForm, ValidationError } from '@formspree/react';
+import { useEffect } from 'react';
 
 export function Contact() {
-  const { register, handleSubmit, reset, formState: { isSubmitting } } = useForm<ContactForm>();
+  const [state, handleSubmit] = useForm('xqenjvzv');
 
-  const onSubmit = async (data: ContactForm) => {
-    // Mock API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    console.log('Form data:', data);
-    toast.success('Ihre Nachricht wurde erfolgreich gesendet. Wir melden uns in Kürze!');
-    reset();
-  };
+  useEffect(() => {
+    if (state.succeeded) {
+      toast.success('Ihre Nachricht wurde erfolgreich gesendet. Wir melden uns in Kürze!');
+      // Assuming a form reset isn't strictly necessary with state.succeeded condition below,
+      // but Formspree handles the submission state cleanly.
+    }
+  }, [state.succeeded]);
 
   return (
     <>
@@ -48,54 +43,70 @@ export function Contact() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
           {/* Form */}
           <div className="bg-white/70 backdrop-blur-xl border border-white/50 p-8 md:p-10 rounded-[2rem] shadow-[0_8px_40px_rgb(0,0,0,0.04)]">
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-              <div>
-                <label htmlFor="name" className="block text-sm font-semibold text-slate-700 mb-2">
-                  Name / Unternehmen
-                </label>
-                <input
-                  {...register('name', { required: true })}
-                  id="name"
-                  className="w-full px-5 py-4 bg-sky-50/50 border border-sky-100 rounded-2xl focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:bg-white transition-all text-slate-800"
-                  placeholder="Max Mustermann"
-                />
+            {state.succeeded ? (
+              <div className="flex flex-col items-center justify-center h-full text-center py-12">
+                <div className="w-16 h-16 bg-green-100 text-green-500 rounded-full flex items-center justify-center mb-6">
+                  <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+                </div>
+                <h3 className="text-2xl font-bold text-slate-800 mb-2">Vielen Dank!</h3>
+                <p className="text-slate-600">Wir haben Ihre Nachricht erhalten und melden uns in Kürze bei Ihnen.</p>
               </div>
-              
-              <div>
-                <label htmlFor="email" className="block text-sm font-semibold text-slate-700 mb-2">
-                  E-Mail Adresse
-                </label>
-                <input
-                  {...register('email', { required: true })}
-                  id="email"
-                  type="email"
-                  className="w-full px-5 py-4 bg-sky-50/50 border border-sky-100 rounded-2xl focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:bg-white transition-all text-slate-800"
-                  placeholder="max@beispiel.de"
-                />
-              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div>
+                  <label htmlFor="name" className="block text-sm font-semibold text-slate-700 mb-2">
+                    Name / Unternehmen
+                  </label>
+                  <input
+                    name="name"
+                    id="name"
+                    required
+                    className="w-full px-5 py-4 bg-sky-50/50 border border-sky-100 rounded-2xl focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:bg-white transition-all text-slate-800"
+                    placeholder="Max Mustermann"
+                  />
+                  <ValidationError prefix="Name" field="name" errors={state.errors} />
+                </div>
 
-              <div>
-                <label htmlFor="message" className="block text-sm font-semibold text-slate-700 mb-2">
-                  Ihre Nachricht
-                </label>
-                <textarea
-                  {...register('message', { required: true })}
-                  id="message"
-                  rows={5}
-                  className="w-full px-5 py-4 bg-sky-50/50 border border-sky-100 rounded-2xl focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:bg-white transition-all text-slate-800 resize-none"
-                  placeholder="Beschreiben Sie kurz Ihr Projekt..."
-                />
-              </div>
+                <div>
+                  <label htmlFor="email" className="block text-sm font-semibold text-slate-700 mb-2">
+                    E-Mail Adresse
+                  </label>
+                  <input
+                    name="email"
+                    id="email"
+                    type="email"
+                    required
+                    className="w-full px-5 py-4 bg-sky-50/50 border border-sky-100 rounded-2xl focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:bg-white transition-all text-slate-800"
+                    placeholder="max@beispiel.de"
+                  />
+                  <ValidationError prefix="Email" field="email" errors={state.errors} />
+                </div>
 
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full group flex items-center justify-center gap-2 px-8 py-4 bg-sky-500 hover:bg-sky-600 text-white font-semibold rounded-2xl shadow-lg shadow-sky-500/30 transition-all duration-300 active:scale-95 disabled:opacity-70 disabled:pointer-events-none"
-              >
-                {isSubmitting ? 'Wird gesendet...' : 'Nachricht senden'}
-                {!isSubmitting && <Send className="w-5 h-5 group-hover:translate-x-1 transition-transform" />}
-              </button>
-            </form>
+                <div>
+                  <label htmlFor="message" className="block text-sm font-semibold text-slate-700 mb-2">
+                    Ihre Nachricht
+                  </label>
+                  <textarea
+                    name="message"
+                    id="message"
+                    required
+                    rows={5}
+                    className="w-full px-5 py-4 bg-sky-50/50 border border-sky-100 rounded-2xl focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:bg-white transition-all text-slate-800 resize-none"
+                    placeholder="Beschreiben Sie kurz Ihr Projekt..."
+                  />
+                  <ValidationError prefix="Message" field="message" errors={state.errors} />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={state.submitting}
+                  className="w-full group flex items-center justify-center gap-2 px-8 py-4 bg-sky-500 hover:bg-sky-600 text-white font-semibold rounded-2xl shadow-lg shadow-sky-500/30 transition-all duration-300 active:scale-95 disabled:opacity-70 disabled:pointer-events-none"
+                >
+                  {state.submitting ? 'Wird gesendet...' : 'Nachricht senden'}
+                  {!state.submitting && <Send className="w-5 h-5 group-hover:translate-x-1 transition-transform" />}
+                </button>
+              </form>
+            )}
           </div>
 
           {/* Contact Info */}

@@ -3,6 +3,36 @@ import { useRef } from 'react';
 import { LogoMark } from '../components/Logo';
 import { ArrowRight, Sparkles, Code, Search, MonitorSmartphone, CheckCircle } from 'lucide-react';
 import { Link } from 'react-router';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { useLoader } from '@react-three/fiber';
+import { OBJLoader } from 'three-stdlib';
+import { MTLLoader } from 'three-stdlib';
+import * as THREE from 'three';
+
+const Model = ({ rotateX, rotateY, scale, y }: any) => {
+  const group = useRef<THREE.Group>(null);
+
+  const materials = useLoader(MTLLoader, '/model.mtl');
+  const obj = useLoader(OBJLoader, '/model.obj', (loader) => {
+    materials.preload();
+    loader.setMaterials(materials);
+  });
+
+  useFrame(() => {
+    if (group.current) {
+      group.current.rotation.x = THREE.MathUtils.degToRad(rotateX.get());
+      group.current.rotation.y = THREE.MathUtils.degToRad(rotateY.get());
+      group.current.scale.setScalar(scale.get() * 0.05); // Adjust multiplier as needed for the model
+      group.current.position.y = y.get() * 0.01;
+    }
+  });
+
+  return (
+    <group ref={group}>
+      <primitive object={obj} />
+    </group>
+  );
+};
 
 function ScoreCircle({ title, score }: { title: string, score: number }) {
   return (
@@ -87,31 +117,12 @@ export function Home() {
         <div className="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden">
           
           {/* The 3D Logo Element */}
-          <div className="relative z-20 w-64 h-64 md:w-80 md:h-80" style={{ perspective: 1200 }}>
-            <motion.div
-              style={{
-                rotateX,
-                rotateY,
-                scale: logoScale,
-                y: logoY,
-                transformStyle: 'preserve-3d',
-              }}
-              className="w-full h-full relative"
-            >
-              {/* Create an extruded 3D effect by stacking multiple SVGs */}
-              {Array.from({ length: 8 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="absolute inset-0"
-                  style={{
-                    transform: `translateZ(${-i * 4}px)`,
-                    filter: i > 0 ? 'brightness(0.7)' : 'drop-shadow(0px 20px 30px rgba(0,0,0,0.15))',
-                  }}
-                >
-                  <LogoMark className="w-full h-full" />
-                </div>
-              ))}
-            </motion.div>
+          <div className="relative z-20 w-full h-[60vh] md:h-[80vh]">
+            <Canvas camera={{ position: [0, 0, 5], fov: 50 }}>
+              <ambientLight intensity={0.5} />
+              <directionalLight position={[10, 10, 5]} intensity={1} />
+              <Model rotateX={rotateX} rotateY={rotateY} scale={logoScale} y={logoY} />
+            </Canvas>
           </div>
 
           {/* Text Container */}

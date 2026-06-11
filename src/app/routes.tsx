@@ -4,6 +4,8 @@ import { PageBackground } from './components/PageBackground';
 import { Home } from './pages/Home';
 import { About } from './pages/About';
 import { Contact } from './pages/Contact';
+import { AdminLogin } from './pages/AdminLogin';
+import { AdminDashboard } from './pages/AdminDashboard';
 import { Helmet } from 'react-helmet-async';
 
 function RootLayout() {
@@ -36,6 +38,9 @@ export const router = createBrowserRouter([
       { index: true, Component: Home },
       { path: 'about', Component: About },
       { path: 'contact', Component: Contact },
+      { path: 'admin/login', Component: AdminLogin },
+      { path: 'admin/dashboard', Component: AdminDashboard },
+      { path: 'admin', Component: () => { window.location.href = '/admin/dashboard'; return null; } },
     ],
   },
 ]);

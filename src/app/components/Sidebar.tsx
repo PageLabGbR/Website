@@ -18,14 +18,14 @@ export function Sidebar() {
         <span className="font-bold text-xl tracking-tight text-slate-800">PageLab</span>
       </div>
 
-      <div className="flex-1 p-2 md:py-8 md:px-4 flex flex-row md:flex-col items-center justify-around md:justify-start gap-2">
+      <div className="flex-1 p-2 md:py-8 md:px-6 flex flex-row md:flex-col items-center justify-around md:justify-start gap-4">
         {navItems.map((item) => (
           <NavLink
             key={item.path}
             to={item.path}
             title={item.name}
             className={({ isActive }) =>
-              `flex items-center justify-center md:justify-start gap-4 p-3 md:px-4 md:py-3 rounded-2xl transition-all duration-300 font-medium ${
+              `flex items-center w-full justify-center md:justify-start gap-4 p-4 md:px-6 md:py-5 rounded-2xl transition-all duration-300 font-semibold text-lg ${
                 isActive
                   ? 'bg-sky-500 text-white shadow-md shadow-sky-500/20'
                   : 'text-slate-500 hover:bg-sky-50 hover:text-sky-600'
@@ -38,9 +38,16 @@ export function Sidebar() {
         ))}
       </div>
 
-      <div className="hidden md:block p-6 text-xs text-slate-400 text-center font-medium bg-white/30 backdrop-blur-md">
-        © {new Date().getFullYear()} PageLab <br />
-        Chemnitz
+      <div className="hidden md:flex flex-col p-6 text-xs text-slate-400 text-center font-medium bg-white/30 backdrop-blur-md border-t border-slate-200">
+        <div className="flex justify-center gap-4 mb-4">
+          <a href="#" className="hover:text-sky-600 transition-colors">AGB</a>
+          <a href="#" className="hover:text-sky-600 transition-colors">Impressum</a>
+          <a href="#" className="hover:text-sky-600 transition-colors">Datenschutz</a>
+        </div>
+        <div>
+          © {new Date().getFullYear()} PageLab <br />
+          Chemnitz
+        </div>
       </div>
     </nav>
   );
